@@ -1,0 +1,159 @@
+@import "tailwindcss";
+
+/* 白淨：淺灰底、白卡片、一個主色。 */
+
+/* 自架字體(離線優先 PWA,不用 CDN):latin variable 檔,只給數字/英文 */
+@font-face {
+	font-family: "Jakarta";
+	font-style: normal;
+	font-weight: 200 800;
+	font-display: swap;
+	src: url("/fonts/jakarta-latin.woff2") format("woff2");
+	unicode-range: U+0000-00FF, U+2013-2014, U+2212;
+}
+/* 自架繁體中文子集，未收錄的字使用系統字型。 */
+@font-face {
+	font-family: "Noto Sans TC Subset";
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url("/fonts/noto-tc-subset.woff2") format("woff2");
+}
+
+/* 只有亮色一種：白淨就是它的樣子，不跟著系統變暗 */
+:root {
+	--canvas: #f1f4f8;
+	--surface: #ffffff;
+	--surface-raised: #eef2f7;
+	--line: #e6ebf2;
+	--line-strong: #858b9c;
+	--ink: #152030;
+	--muted: #566577;
+	/* 主色。上面放白字時字要 19px 粗體以上（對比 3.45）；當文字用 --accent-text */
+	--accent: #f4513c;
+	--accent-text: #b53422;
+	--accent-soft: #fff0ed;
+	/* 只給「這個月」的累積線，跟主色分得開 */
+	--second: var(--column-3);
+	--bar: #d5dfea;
+	--mileage-1: #edf1f6;
+	--mileage-2: #d2deec;
+	--mileage-3: #aac2dd;
+	--column-1: #a8bcd6;
+	--column-2: #7796bd;
+	--column-3: #476b9c;
+	--radius: 16px;
+	--edge: clamp(16px, 5.65vw, 24px);
+	--danger-text: #b53422;
+	--shadow: 0 2px 8px rgb(21 32 48 / 0.04);
+	--shadow-accent: 0 2px 6px rgb(244 81 60 / 0.12);
+	--ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+	--font: "Jakarta", "Noto Sans TC Subset", -apple-system, "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+	--gutter: clamp(14px, 4.6vw, 22px);
+	--nav-height: 62px;
+	--dock: calc(var(--nav-height) + 8px + env(safe-area-inset-bottom));
+	color-scheme: light;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html {
+	min-width: 320px;
+	background: var(--canvas);
+	font-family: var(--font);
+	font-synthesis: none;
+	text-rendering: optimizeLegibility;
+	-webkit-text-size-adjust: 100%;
+}
+html:has(dialog[open]) { overflow: hidden; }
+
+body {
+	min-height: 100dvh;
+	margin: 0;
+	overflow-x: clip;
+	color: var(--ink);
+	font-size: 1rem;
+	font-weight: 500;
+	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p, dl, dd, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; }
+
+button, a { transition: transform 200ms var(--ease), opacity 200ms ease, background-color 200ms ease, color 200ms ease; }
+button:active:not(:disabled), a.press:active { transform: scale(0.96); }
+
+input[type="number"] { appearance: textfield; }
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { appearance: none; margin: 0; }
+
+/* iOS 在輸入框小於 16px 時會放大整頁 */
+@supports (-webkit-touch-callout: none) {
+	input, select, textarea { font-size: max(1em, 16px) !important; }
+}
+
+:focus-visible { outline: 2.5px solid var(--accent-text); outline-offset: 3px; }
+::selection { color: var(--canvas); background: var(--ink); }
+
+/* ── 全站共用的幾個字級與元件 ── */
+
+/* 主角數字 */
+.figure { font-weight: 800; line-height: 1; letter-spacing: -0.055em; }
+.tnum { font-variant-numeric: tabular-nums; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* 頁面的寬度與白卡片 */
+.wrap { width: min(100%, 34rem); margin-inline: auto; padding-inline: var(--gutter); }
+.box { min-width: 0; padding: 18px; border-radius: var(--radius); background: var(--surface); }
+.muted { color: var(--muted); }
+.unit { margin-left: 0.2em; font-size: 1rem; font-weight: 700; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 0 22px; border-radius: 12px; background: var(--surface-raised); color: var(--ink); font-weight: 700; white-space: nowrap; }
+.btn.primary { background: var(--accent); color: #fff; font-size: 1.1875rem; box-shadow: var(--shadow-accent); }
+.btn.round, .icon { display: grid; place-items: center; flex: none; width: 54px; padding: 0; border-radius: 50%; }
+.icon { width: 44px; height: 44px; border-radius: 22px; color: var(--muted); }
+.btn.small { min-height: 44px; padding: 0 18px; border-radius: 10px; font-size: 0.9375rem; }
+.btn:disabled { background: var(--surface-raised); color: var(--muted); box-shadow: none; }
+
+/* 可以點選的一排小選項 */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; padding: 0 16px; border-radius: 9px; background: var(--surface-raised); color: var(--ink); font-size: 0.9375rem; font-weight: 500; }
+.chip[aria-pressed="true"] { background: var(--ink); color: #fff; font-weight: 700; }
+
+/* 一格輸入：左邊圖示，右邊填 */
+.field { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.field > svg { flex: none; color: var(--muted); }
+.field input { flex: 1; width: 100%; min-width: 0; min-height: 54px; padding: 0 16px; border: 2px solid transparent; border-radius: 9px; background: var(--surface-raised); font-size: 1.0625rem; font-weight: 500; }
+.field input::placeholder { color: var(--muted); font-weight: 400; }
+.field input:focus-visible { border-color: var(--accent); background: var(--surface); outline: none; }
+
+/* 讀取中 */
+.spin { display: block; width: 26px; height: 26px; border: 3px solid var(--bar); border-top-color: var(--accent); border-radius: 50%; animation: spin 800ms linear infinite, late 300ms 500ms both; }
+.btn .spin { border-color: rgb(255 255 255 / 0.4); border-top-color: #fff; }
+@keyframes spin { to { rotate: 1turn; } }
+@keyframes late { from { opacity: 0; } }
+
+/* ── 換頁：底部列不動，其他淡入淡出 ── */
+::view-transition-group(*) { animation-duration: 320ms; animation-timing-function: cubic-bezier(0.3, 0.7, 0.1, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }
+
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+	::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* 同一趟的三個指標共用底色和對齊方式，長數字可換列。 */
+.run-metrics {
+	display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 8px;
+	container-type: inline-size;
+}
+.run-metrics.pair { justify-content: space-around; }
+.run-metrics dt { font-size: clamp(13px, 0.875rem, 4.9cqi); color: var(--muted); font-weight: 600; }
+.run-metrics dd { margin-top: 4px; font-size: clamp(18px, 6.8cqi, 1.625rem); font-weight: 750; letter-spacing: -0.045em; line-height: 1.25; white-space: nowrap; }
+.run-metrics dd span { margin-left: 4px; font-size: clamp(12px, 0.8125rem, 4.3cqi); font-weight: 600; color: var(--muted); letter-spacing: 0; }

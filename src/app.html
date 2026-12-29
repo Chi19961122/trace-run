@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f1f4f8" />
+    <meta name="apple-mobile-web-app-title" content="TRACE" />
+    <meta name="application-name" content="TRACE" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="%sveltekit.assets%/trace.webmanifest" />
+    <link rel="icon" href="%sveltekit.assets%/icons/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="%sveltekit.assets%/icons/trace.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="%sveltekit.assets%/icons/apple-touch-icon-180.png" sizes="180x180" />
+    <!-- 啟動提示：app.css 是從 JS bundle 匯入的（build 後 head 沒有任何 stylesheet
+         link），所以 bundle 抵達前這一頁沒有樣式也沒有內容。這段樣式刻意寫死在這裡，色值逐字沿用
+         src/app.css 的 --canvas/--ink/--muted。
+         #app-boot 預設 display:none，只有 head script 跑過（＝JS 可用）才顯示；JS 被關掉時
+         永遠只會看到 <noscript>，不會卡在一句「正在啟動」。 -->
+    <style>
+      #app-boot { display: none; }
+      html[data-js='on'] #app-boot {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 24px;
+        background: #f1f4f8;
+        color: #152030;
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        text-align: center;
+      }
+      #app-boot-brand { margin: 0; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
+      #app-boot-message { margin: 0; max-width: 22rem; color: #566577; font-size: 0.85rem; line-height: 1.6; }
+      #app-boot-retry {
+        min-height: 44px;
+        margin-top: 6px;
+        padding: 0 18px;
+        border: 1px solid #566577;
+        border-radius: 10px;
+        background: transparent;
+        color: #152030;
+        font: inherit;
+        font-size: 0.85rem;
+        cursor: pointer;
+      }
+      #app-boot-retry[hidden] { display: none; }
+      #app-noscript {
+        margin: 0;
+        padding: 24px;
+        color: #152030;
+        background: #f1f4f8;
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        font-size: 0.85rem;
+        line-height: 1.6;
+      }
+    </style>
+    <script>
+      (function () {
+        // JS 可用旗標：#app-boot 靠它才顯示（見上方 style）。必須在 body 解析前設好，
+        // 否則啟動提示會先閃一下沒有樣式的版本。
+        document.documentElement.setAttribute('data-js', 'on');
+        // 啟動逾時：build 後的開機碼是
+        // `Promise.all([import(start), import(app)]).then(kit.start)`——模組載不到時這個 promise
+        // 只會靜默 reject，畫面永遠停在啟動提示。8 秒後改成可復原的失敗態。
+        // 計時器不需要被誰取消：+layout.svelte 掛載時會把 #app-boot 整個移除，
+        // 這裡查不到元素就自己放棄，不留任何跨檔全域約定。
+        setTimeout(function () {
+          var boot = document.getElementById('app-boot');
+          if (!boot) return;
+          var message = document.getElementById('app-boot-message');
+          var retry = document.getElementById('app-boot-retry');
+          // 文案不提網路也不提雲端：離線可用是產品承諾，已快取的殼層本來就不需要連線，
+          // 這裡唯一能確定的事是「還沒好」。
+          if (message) message.textContent = '還沒好';
+          if (retry) {
+            retry.onclick = function () {
+              location.reload();
+            };
+            retry.hidden = false;
+          }
+          boot.setAttribute('data-state', 'stalled');
+        }, 8000);
+      })();
+    </script>
+    %sveltekit.head%
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <!-- 啟動提示與 <noscript> 都放在 `display: contents` 容器**外面**：
+         build 後的開機碼是 `kit.start(app, document.currentScript.parentElement)`，
+         那個容器就是 SvelteKit 的掛載目標，不能放別的東西進去。 -->
+    <div id="app-boot" aria-live="polite">
+      <img src="%sveltekit.assets%/icons/trace.svg" alt="" width="64" height="64" />
+      <p id="app-boot-brand">TRACE</p>
+      <p id="app-boot-message"></p>
+      <button id="app-boot-retry" type="button" hidden>重新載入</button>
+    </div>
+    <noscript>
+      <p id="app-noscript">請開啟 JavaScript</p>
+    </noscript>
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>

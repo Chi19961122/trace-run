@@ -1,0 +1,15 @@
+node_modules/
+.svelte-kit/
+build/
+.env
+.env.*
+.vite/
+.DS_Store
+coverage/
+playwright-report/
+test-results/
+*.log
+*.fit
+*.gpx
+*.db
+*.sqlite*
